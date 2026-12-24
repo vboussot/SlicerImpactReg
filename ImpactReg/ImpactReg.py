@@ -144,20 +144,15 @@ class RegistrationInferencePanel(KonfAIAppInferencePanel):
         self._samples.setRange(0, 2**31 - 1)
         self._samples.setSingleStep(65536)
         self._samples.setSpecialValueText(_("Engine default"))
-        self._samples.toolTip = _("Number of samples drawn at each iteration. Engine default uses the registration engine’s value.")
+        self._samples.toolTip = _(
+            "Number of points drawn anew at each iteration, as elastix does. Engine default reads every voxel."
+        )
         self._region = QSpinBox()
         self._region.setRange(8, 1024)
         self._region.setSingleStep(8)
         self._region.setValue(64)
         self._region.setSuffix(" vx")
         self._region.toolTip = _("Side length of a sampled block in voxels.")
-        self._passes = QSpinBox()
-        self._passes.setRange(0, 100000)
-        self._passes.setSpecialValueText(_("Stage default"))
-        self._passes.toolTip = _(
-            "Average number of times each block is processed in sampled mode. "
-            "Stage default uses the iteration count configured for each registration stage."
-        )
         form = self.ui.label_stochastic.parentWidget().layout()
         sampling = next(
             index
@@ -170,7 +165,6 @@ class RegistrationInferencePanel(KonfAIAppInferencePanel):
         self._sampled_fields = (
             (QLabel(_("Samples per iteration")), self._samples),
             (QLabel(_("Block size")), self._region),
-            (QLabel(_("Passes per block")), self._passes),
         )
         for index, (label, widget) in enumerate(self._sampled_fields, start=sampling + 2):
             form.insertRow(index, label, widget)
@@ -192,8 +186,6 @@ class RegistrationInferencePanel(KonfAIAppInferencePanel):
             args += ["--region-size", str(self._region.value)]
             if self._samples.value:
                 args += ["--samples", str(self._samples.value)]
-            if self._passes.value:
-                args += ["--epochs", str(self._passes.value)]
         return args
 
     def _extra_node(self, key: str):
